@@ -4,71 +4,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Karácsonyi kívánságlistám 🎄</title>
+<title>Karácsonyi kívánságlista</title>
+
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  overflow: hidden;
-  font-family: Georgia, serif;
-  background: #101b19;
-  color: #fff4dc;
-}
-#scene { width: 100vw; height: 100vh; display:block; }
-header {
-  position: absolute;
-  top: 20px;
-  width: 100%;
-  text-align: center;
-  pointer-events: none;
-  z-index: 2;
-}
-h1 { font-size: clamp(25px, 5vw, 43px); margin: 0; }
-header p { color: #d8c8a4; font-family: Arial; }
-#hint {
-  position:absolute; bottom:25px; width:100%;
-  text-align:center; color:#e7d8b8;
-  font: 13px Arial; pointer-events:none;
-}
-#modal {
-  display:none; position:absolute; inset:0;
-  background:#0009; z-index:5;
-  align-items:center; justify-content:center;
-  padding:20px;
-}
-#content {
-  background:#f7efdf; color:#26352d;
-  border-radius:18px; padding:30px;
-  max-width:360px; width:100%; text-align:center;
-  box-shadow:0 15px 70px #0008;
-}
-#productImage { font-size:75px; margin:15px; }
-#content h2 { margin:8px; }
-#content p { line-height:1.5; }
-button {
-  background:#315b43; color:white; border:0;
-  padding:12px 25px; border-radius:25px;
-  font-size:15px; cursor:pointer;
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;font-family:Georgia,serif;background:#101b19;color:#fff4dc}
+#scene{width:100vw;height:100vh;display:block}
+header{position:absolute;top:15px;width:100%;text-align:center;pointer-events:none;z-index:2}
+h1{font-size:clamp(24px,5vw,42px);margin:0}
+header p{color:#d8c8a4;font-family:Arial}
+.top-buttons{position:absolute;z-index:4;top:18px;right:18px}
+button,.action{border:0;border-radius:22px;padding:11px 17px;background:#315b43;color:white;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.action:hover{background:#467b5c}
+#hint{position:absolute;bottom:20px;width:100%;text-align:center;color:#e7d8b8;font:13px Arial;pointer-events:none}
+.overlay{display:none;position:absolute;inset:0;background:#000b;z-index:8;align-items:center;justify-content:center;padding:18px}
+.panel{position:relative;background:#f7efdf;color:#26352d;border-radius:18px;padding:25px;max-width:520px;width:100%;max-height:88vh;overflow:auto;text-align:center;box-shadow:0 15px 70px #0008}
+.close{position:absolute;right:12px;top:8px;border:0;background:transparent;color:#26352d;font-size:28px;cursor:pointer}
+.product-image{width:100%;height:230px;object-fit:contain;background:#fff;border-radius:12px;margin:12px 0}
+.catalog-panel{max-width:760px}
+.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left}
+.catalog-item{background:#fff;border-radius:12px;padding:12px;display:flex;gap:12px;min-width:0}
+.catalog-item img{width:105px;height:105px;object-fit:contain;border-radius:8px;background:#f3f0e9}
+.catalog-item h3{font-size:16px;margin:4px 0}
+.catalog-item p{font:13px Arial;line-height:1.4;margin:5px 0 10px}
+.catalog-item .action{font-size:12px;padding:8px 12px}
+.page-controls{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:18px}
+.page-controls button:disabled{opacity:.35;cursor:default}
+@media(max-width:600px){
+ header{top:12px}
+ .top-buttons{top:75px;left:0;right:0;text-align:center}
+ .catalog-grid{grid-template-columns:1fr}
+ .catalog-item img{width:90px;height:90px}
+ .panel{padding:20px 14px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <h1>🎄 Karácsonyi kívánságlistám</h1>
-  <p>Válassz egy ajándékot és bontsd ki! ✨</p>
+<h1>🎄 Karácsonyi kívánságlistám</h1>
+<p>Válassz egy ajándékot és bontsd ki! ✨</p>
 </header>
+
+<div class="top-buttons">
+<button onclick="openCatalog()">📖 Ajándékkatalógus</button>
+</div>
 
 <div id="scene"></div>
 <div id="hint">Húzd a fát az egérrel vagy az ujjaddal • Kattints az ajándékokra 🎁</div>
 
-<div id="modal">
-  <div id="content">
-    <div id="productImage">🎁</div>
-    <h2 id="productName">Meglepetés!</h2>
-    <p id="productDescription"></p>
-    <button onclick="closeGift()">Vissza a karácsonyfához</button>
-  </div>
+<div id="giftModal" class="overlay">
+<div class="panel">
+<button class="close" onclick="closeGift()">×</button>
+<h2 id="productName"></h2>
+<img id="productImage" class="product-image" alt="Ajándék képe">
+<p id="productDescription"></p>
+<a id="productLink" class="action" href="#" target="_blank" rel="noopener" style="display:none">Megnyitom a termék oldalát ↗</a>
+</div>
+</div>
+
+<div id="catalogModal" class="overlay">
+<div class="panel catalog-panel">
+<button class="close" onclick="closeCatalog()">×</button>
+<h2>🎁 Ajándékkatalógus</h2>
+<p>Nézd végig a kívánságlistámat!</p>
+<div id="catalogItems" class="catalog-grid"></div>
+<div class="page-controls">
+<button id="prevPage" onclick="changePage(-1)">← Előző</button>
+<span id="pageLabel"></span>
+<button id="nextPage" onclick="changePage(1)">Következő →</button>
+</div>
+</div>
 </div>
 
 <script type="importmap">
@@ -82,314 +89,728 @@ button {
 
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x101b19);
-scene.fog = new THREE.Fog(0x101b19, 12, 27);
+// ======================================
+// AJÁNDÉKLISTA
+// A képfájlok a HTML mellett legyenek!
+// ======================================
 
-const camera = new THREE.PerspectiveCamera(
-  45, window.innerWidth/window.innerHeight, 0.1, 100
-);
-camera.position.set(8, 6, 9);
+const giftData = [
+//Barkly gumihal
+{
+ name:'Cullshad 15cm fehér',
+ image:'Cullshad 15cm feher.png',
+ description:'Berkley PowerBait Cullshad 15cm 3pcs Pearl White gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-pearl-white-gumihal-p115191'
+},
+{
+ name:'Cullshad 12,5cm lime',
+ image:'Cullshad 15cm lime.png',
+ description:'Berkley PowerBait Cullshad 12.5cm 4pcs Lime Chartreuse gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-lime-chartreuse-gumihal-p115184'
+},
+{
+ name:'Cullshad 12,5cm fehér',
+ image:'Cullshad 15cm feher.png',
+ description:'Berkley PowerBait Cullshad 12.5cm 4pcs Pearl White gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-pearl-white-gumihal-p115185'
+},
+{
+ name:'Cullshad 15cm lime',
+ image:'Cullshad 15cm lime.png',
+ description:'Berkley PowerBait Cullshad 15cm 3pcs Lime Chartreuse gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-lime-chartreuse-gumihal-p115190'
+},
+{
+ name:'Cullshad 15cm narancs',
+ image:'Cullshad 15cm narancs.png',
+ description:'Berkley PowerBait Cullshad 15cm 3pcs Atomic Chicken gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-atomic-chicken-gumihal-p115189'
+},
+{
+ name:'Cullshad 15cm koszos víz válogatás',
+ image:'Cullshad 15cm dark.png',
+ description:'Berkley PowerBait Cullshad 15cm 3pcs Mixpack Darkwater gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-mixpack-darkwater-gumihal-p115233'
+},
+{
+ name:'Cullshad 15cm tiszta víz válogatás',
+ image:'Cullshad 15cm clear.png',
+ description:'Berkley PowerBait Cullshad 15cm 3pcs Mixpack Clearwater gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-mixpack-clearwater-gumihal-p115231'
+},
+{
+ name:'Cullshad 12,5cm koszos víz válogatás',
+ image:'Cullshad 15cm dark.png',
+ description:'Berkley PowerBait Cullshad 12.5cm 4pcs Mixpack Darkwater gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-mixpack-darkwater-gumihal-p115232'
+},
+{
+ name:'Cullshad 12,5cm tiszta víz válogatás',
+ image:'Cullshad 15cm clear.png',
+ description:'Berkley PowerBait Cullshad 12.5cm 4pcs Mixpack Clearwater gumihal',
+ link:'https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-mixpack-clearwater-gumihal-p115199'
+},
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+//Reiva gumihal
+{
+ name:'REIVA 10CM/12,5CM/14CM WATERMELON',
+ image:'reiva lime.png',
+ description:'REIVA FLAT MINNOW SHAD 10CM/12,5CM/14CM WATERMELON',
+ link:'https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-watermelon'
+},
+{
+ name:'REIVA 10CM/12,5CM/14CM FEHÉR-FEKETE-PIROS',
+ image:'reiva fp.png',
+ description:'REIVA FLAT MINNOW SHAD 10CM/12,5CM/14CM FEHÉR-FEKETE-PIROS',
+ link:'https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-feher-fekete-piros'
+},
+{
+ name:'REIVA 10CM/12,5CM/14CM FEHÉR',
+ image:'reiva f.png',
+ description:'REIVA FLAT MINNOW SHAD 10CM/12,5CM/14CM PEARL DOT',
+ link:'https://www.walterland.net/termek/reiva-flat-minnow-shad-125cm-pearl-dot'
+},
+
+//Fonott zsinór
+{
+ name:'8X-es fonott zsinór 0.16',
+ image:'fonottdaiwa.png',
+ description:'Daiwa J-Braid X8 Dark Green 0.16mm',
+ link:'https://jadabo.com/daiwa-j-braid-x8-dark-green-016mm-900kg-150m-p37378'
+},
+{
+ name:'Shimano Kairiki 8+',
+ image:'fonottshimano.png',
+ description:'Shimano Kairiki 8+ 150m Mantis Green 0.16mm',
+ link:'https://www.halcatraz.hu/webaruhaz/zsinorok/fonott/shimano-fonott-zsinor/34209/shimano-kairiki-8-150m-mantis-green-0-16mm-shimano-kairiki-fonott-pergeto-zsinor-0-16mm'
+},
+
+//Jigfej
+{
+ name:'Reiva jigfej 5 gramm 4/0',
+ image:'jigfej.png',
+ description:'Reiva Jigfej 5 gramm - Méret: 4/0',
+ link:'https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28921/reiva-jigfej-5-gramm-meret-4-0-reiva-ultra-sharp-jig-head'
+},
+{
+ name:'Reiva jigfej 7 gramm 5/0',
+ image:'jigfej.png',
+ description:'Reiva Jigfej 7 gramm - Méret: 5/0',
+ link:'https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28946/reiva-jigfej-7-gramm-meret-5-0-reiva-ultra-sharp-jig-head'
+},
+{
+ name:'Reiva jigfej 10 gramm 5/0',
+ image:'jigfej.png',
+ description:'Reiva Jigfej 10 gramm - Méret: 5/0',
+ link:'https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28947/reiva-jigfej-10-gramm-meret-5-0-reiva-ultra-sharp-jig-head'
+},
+{
+ name:'Reiva jigfej 5 gramm 6/0',
+ image:'jigfej.png',
+ description:'Reiva Jigfej 5 gramm - Méret: 6/0',
+ link:'https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28953/reiva-jigfej-5-gramm-meret-6-0-reiva-ultra-sharp-jig-head'
+},
+{
+ name:'Reiva jigfej 7 gramm 6/0',
+ image:'jigfej.png',
+ description:'Reiva Jigfej 7 gramm - Méret: 6/0',
+ link:'https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28954/reiva-jigfej-7-gramm-meret-6-0-reiva-ultra-sharp-jig-head'
+},
+{
+ name:'Reiva X-Force 10g Jig Head',
+ image:'jigfej.png',
+ description:'Reiva X-Force 10g Jig Head - 6/0',
+ link:'https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/42569/reiva-x-force-10g-jig-head-6-0-reiva-jigfej'
+},
+
+//Ruha
+{
+ name:'Sima fehér zokni + fekete',
+ image:'zokni.png',
+ description:''
+},
+{
+ name:'Sima fekete boxer',
+ image:'also.png',
+ description:''
+},
+
+//Joker
+{
+ name:'LEGO',
+ image:'lego.png',
+ description:'Bármilyen LEGO'
+},
+{
+ name:'Bármi, ami eszedbe jut',
+ image:'kerdojel.png',
+ description:'Bárminek örülök, például 0.3-as rotringhegynek, mert az enyém fogyóban van.'
+}
+];
+
+// ======================================
+// JELENET ÉS KAMERA
+// ======================================
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x101b19);
+scene.fog=new THREE.Fog(0x101b19,12,27);
+
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);
+camera.position.set(8,6,9);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.getElementById('scene').appendChild(renderer.domElement);
 
-const controls = new OrbitControls(camera,renderer.domElement);
-controls.enableDamping = true;
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
 controls.target.set(0,2,0);
-controls.minDistance = 6;
-controls.maxDistance = 16;
-controls.maxPolarAngle = Math.PI/2.05;
+controls.minDistance=6;
+controls.maxDistance=20;
+controls.maxPolarAngle=Math.PI/2.05;
 
 scene.add(new THREE.AmbientLight(0xffffff,1.5));
 
-const light = new THREE.DirectionalLight(0xffe6bc,3);
+const light=new THREE.DirectionalLight(0xffe6bc,3);
 light.position.set(5,9,6);
-light.castShadow = true;
+light.castShadow=true;
 scene.add(light);
 
-const floor = new THREE.Mesh(
-  new THREE.CircleGeometry(9,80),
-  new THREE.MeshStandardMaterial({color:0x263c32,roughness:0.9})
+// ======================================
+// TALAJ
+// ======================================
+
+const floor=new THREE.Mesh(
+ new THREE.CircleGeometry(12,80),
+ new THREE.MeshStandardMaterial({color:0x263c32,roughness:.9})
 );
-floor.rotation.x = -Math.PI/2;
-floor.position.y = -0.05;
-floor.receiveShadow = true;
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-.05;
+floor.receiveShadow=true;
 scene.add(floor);
 
-// Karácsonyfa törzse
-const trunk = new THREE.Mesh(
-  new THREE.CylinderGeometry(.22,.32,1,16),
-  new THREE.MeshStandardMaterial({color:0x704126})
+// ======================================
+// KARÁCSONYFA
+// ======================================
+
+const tree=new THREE.Group();
+scene.add(tree);
+
+const trunk=new THREE.Mesh(
+ new THREE.CylinderGeometry(.22,.32,1,16),
+ new THREE.MeshStandardMaterial({color:0x704126})
 );
 trunk.position.y=.5;
 trunk.castShadow=true;
-scene.add(trunk);
+tree.add(trunk);
 
-// A fa ágai
-const green = new THREE.MeshStandardMaterial({
-  color:0x17603c, roughness:0.85
-});
+const treeHeight=4.2;
+const treeBaseY=.45;
+const treeRadius=1.65;
 
-for(let i=0;i<5;i++){
-  const radius = 1.65-i*.25;
-  const height = 1.45;
-  const cone = new THREE.Mesh(
-    new THREE.ConeGeometry(radius,height,32),
-    green
-  );
-  cone.position.y=1.15+i*.65;
-  cone.castShadow=true;
-  scene.add(cone);
+const treeMesh=new THREE.Mesh(
+ new THREE.ConeGeometry(treeRadius,treeHeight,48),
+ new THREE.MeshStandardMaterial({color:0x17603c,roughness:.85})
+);
+treeMesh.position.y=treeBaseY+treeHeight/2;
+treeMesh.castShadow=true;
+tree.add(treeMesh);
+
+function surfaceRadius(y){
+ return treeRadius*(1-(y-treeBaseY)/treeHeight);
 }
 
-// Csillag
-const star = new THREE.Mesh(
-  new THREE.OctahedronGeometry(.27),
-  new THREE.MeshStandardMaterial({
-    color:0xffd66b, emissive:0x9b6500,
-    emissiveIntensity:.7, metalness:.5
-  })
-);
-star.position.y=5.1;
-scene.add(star);
+// ======================================
+// CSILLAG
+// ======================================
 
-// Karácsonyfadíszek
+const star=new THREE.Mesh(
+ new THREE.OctahedronGeometry(.27),
+ new THREE.MeshStandardMaterial({
+  color:0xffd66b,
+  emissive:0x9b6500,
+  emissiveIntensity:.7,
+  metalness:.5
+ })
+);
+star.position.y=4.92;
+tree.add(star);
+
+// ======================================
+// FADÍSZEK
+// ======================================
+
 const colors=[0xd72e43,0xf2c75c,0x71b9c9,0xe9e1d0];
 
 for(let i=0;i<55;i++){
-  const y=1.3+Math.random()*3.5;
-  const radius=1.65-(y-1.15)*.29;
-  const angle=Math.random()*Math.PI*2;
-  const ball=new THREE.Mesh(
-    new THREE.SphereGeometry(.085,12,12),
-    new THREE.MeshStandardMaterial({
-      color:colors[i%colors.length],
-      metalness:.45,roughness:.25
-    })
-  );
-  ball.position.set(
-    Math.cos(angle)*radius,
-    y,
-    Math.sin(angle)*radius
-  );
-  scene.add(ball);
+ const y=.78+Math.random()*3.55;
+ const angle=i*2.399963+Math.random()*.18;
+ const r=surfaceRadius(y)+.045;
+
+ const ball=new THREE.Mesh(
+  new THREE.SphereGeometry(.085,12,12),
+  new THREE.MeshStandardMaterial({
+   color:colors[i%4],
+   metalness:.45,
+   roughness:.25
+  })
+ );
+
+ ball.position.set(Math.cos(angle)*r,y,Math.sin(angle)*r);
+ tree.add(ball);
 }
 
-// Fényfüzér
+// ======================================
+// FÉNYFÜZÉR
+// ======================================
+
 const lights=[];
-for(let i=0;i<75;i++){
-  const y=1.2+i*.052;
-  const radius=1.65-(y-1.15)*.29;
-  const angle=i*.65;
-  const bulb=new THREE.Mesh(
-    new THREE.SphereGeometry(.045,8,8),
-    new THREE.MeshBasicMaterial({
-      color:i%2?0xffd77b:0xfff0cc
-    })
-  );
-  bulb.position.set(
-    Math.cos(angle)*radius,
-    y,
-    Math.sin(angle)*radius
-  );
-  scene.add(bulb);
-  lights.push(bulb);
+
+for(let i=0;i<95;i++){
+ const y=.72+i*.039;
+ const r=surfaceRadius(y)+.035;
+ const a=i*.48;
+
+ const bulb=new THREE.Mesh(
+  new THREE.SphereGeometry(.045,8,8),
+  new THREE.MeshBasicMaterial({color:0xffd77b})
+ );
+
+ bulb.position.set(Math.cos(a)*r,y,Math.sin(a)*r);
+ tree.add(bulb);
+ lights.push(bulb);
 }
 
-// Ajándékok
+// ======================================
+// AJÁNDÉKOK ELHELYEZÉSE
+// ======================================
+
 const gifts=[];
-const giftData=[
-  {name:'Első kívánságom',emoji:'🎧',description:'Ide kerül majd az első kívánt terméked.'},
-  {name:'Második kívánságom',emoji:'⌚',description:'Ide kerül majd a második kívánt terméked.'},
-  {name:'Harmadik kívánságom',emoji:'📸',description:'Ide kerül majd a harmadik kívánt terméked.'},
-  {name:'Negyedik kívánságom',emoji:'👟',description:'Ide kerül majd a negyedik kívánt terméked.'},
-  {name:'Ötödik kívánságom',emoji:'🎮',description:'Ide kerül majd az ötödik kívánt terméked.'},
-  {name:'Hatodik kívánságom',emoji:'🎁',description:'Ide kerül majd a hatodik kívánt terméked.'}
-];
+const giftPositions=[];
+const minGiftDistance=1.65;
+
+function generateGiftPositions(count){
+
+ const positions=[];
+ let attempts=0;
+
+ while(positions.length<count && attempts<100000){
+
+  attempts++;
+
+  const angle=Math.random()*Math.PI*2;
+  const radius=3.1+Math.random()*4.6;
+
+  const x=Math.cos(angle)*radius;
+  const z=Math.sin(angle)*radius;
+
+  const fits=positions.every(pos=>
+   Math.hypot(pos.x-x,pos.z-z)>=minGiftDistance
+  );
+
+  if(fits){
+   positions.push({x,z});
+  }
+ }
+
+ if(positions.length<count){
+  console.warn('Nem sikerült minden ajándékhoz külön helyet találni.');
+ }
+
+ return positions;
+}
+
+const positions=generateGiftPositions(giftData.length);
+
+// ======================================
+// AJÁNDÉKDOBOZOK
+// ======================================
 
 const giftColors=[0xb52f3d,0xc39a40,0x315e8b,0x3c805a,0x854d91,0xc16b35];
+const giftTextureLoader=new THREE.TextureLoader();
 
 giftData.forEach((data,i)=>{
-  const group=new THREE.Group();
-  const color=giftColors[i];
 
-  const box=new THREE.Mesh(
-    new THREE.BoxGeometry(.8,.7,.8),
-    new THREE.MeshStandardMaterial({color,roughness:.4})
+ const pos=positions[i];
+
+ // Ha nem jutott hely, nem rakjuk le másik dobozra.
+ if(!pos)return;
+
+ const group=new THREE.Group();
+ const color=giftColors[i%giftColors.length];
+
+ // Doboz teste
+ const box=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,.7,.8),
+  new THREE.MeshStandardMaterial({color,roughness:.4})
+ );
+ box.position.y=.35;
+ box.castShadow=true;
+ box.receiveShadow=true;
+ group.add(box);
+
+ // Oldalsó szalagok – a doboz teteje szalag nélküli
+ const ribbonMat=new THREE.MeshStandardMaterial({color:0xf3d68c});
+
+ const sideRibbon1=new THREE.Mesh(
+  new THREE.BoxGeometry(.13,.7,.035),ribbonMat
+ );
+ sideRibbon1.position.set(0,.35,.405);
+ group.add(sideRibbon1);
+
+ const sideRibbon2=new THREE.Mesh(
+  new THREE.BoxGeometry(.13,.7,.035),ribbonMat
+ );
+ sideRibbon2.position.set(0,.35,-.405);
+ group.add(sideRibbon2);
+
+ const sideRibbon3=new THREE.Mesh(
+  new THREE.BoxGeometry(.035,.7,.13),ribbonMat
+ );
+ sideRibbon3.position.set(.405,.35,0);
+ group.add(sideRibbon3);
+
+ const sideRibbon4=new THREE.Mesh(
+  new THREE.BoxGeometry(.035,.7,.13),ribbonMat
+ );
+ sideRibbon4.position.set(-.405,.35,0);
+ group.add(sideRibbon4);
+
+ // Teljes barna kartonfelület
+ const cardboard=new THREE.Mesh(
+  new THREE.PlaneGeometry(.76,.76),
+  new THREE.MeshStandardMaterial({
+   color:0x9b673b,
+   roughness:1,
+   side:THREE.DoubleSide
+  })
+ );
+ cardboard.rotation.x=-Math.PI/2;
+ cardboard.position.y=.706;
+ group.add(cardboard);
+
+ // Termékkép a barna felületen
+ const insideMaterial=new THREE.MeshBasicMaterial({
+  transparent:true,
+  side:THREE.DoubleSide,
+  depthWrite:false
+ });
+
+ const insideImage=new THREE.Mesh(
+  new THREE.PlaneGeometry(.68,.68),
+  insideMaterial
+ );
+ insideImage.rotation.x=-Math.PI/2;
+ insideImage.position.y=.713;
+ insideImage.visible=false;
+ group.add(insideImage);
+
+ if(data.image){
+  giftTextureLoader.load(
+   data.image,
+   texture=>{
+    texture.colorSpace=THREE.SRGBColorSpace;
+    insideMaterial.map=texture;
+    insideMaterial.needsUpdate=true;
+   },
+   undefined,
+   ()=>console.warn('Nem található a kép:',data.image)
   );
-  box.position.y=.35;
-  box.castShadow=true;
-  group.add(box);
+ }
 
-  // Szalag
-  const ribbonMat=new THREE.MeshStandardMaterial({color:0xf3d68c});
-  const ribbon1=new THREE.Mesh(new THREE.BoxGeometry(.13,.72,.82),ribbonMat);
-  ribbon1.position.y=.35;
-  group.add(ribbon1);
+ // Fedél: a forgáspont a hátsó felső szélre kerül
+ const lidPivot=new THREE.Group();
+ lidPivot.position.set(0,.7,-.4);
+ group.add(lidPivot);
 
-  const ribbon2=new THREE.Mesh(new THREE.BoxGeometry(.82,.72,.13),ribbonMat);
-  ribbon2.position.y=.35;
-  group.add(ribbon2);
+ const lid=new THREE.Mesh(
+  new THREE.BoxGeometry(.86,.15,.86),
+  new THREE.MeshStandardMaterial({color,roughness:.4})
+ );
+ lid.position.set(0,.075,.43);
+ lid.castShadow=true;
+ lidPivot.add(lid);
 
-  // Fedél
-  const lidPivot=new THREE.Group();
-  lidPivot.position.set(0,.7,-.4);
-  group.add(lidPivot);
+ // Fedélszalag
+ const lidRibbon=new THREE.Mesh(
+  new THREE.BoxGeometry(.14,.16,.87),
+  ribbonMat
+ );
+ lidRibbon.position.set(0,.075,.43);
+ lidPivot.add(lidRibbon);
 
-  const lid=new THREE.Mesh(
-    new THREE.BoxGeometry(.86,.15,.86),
-    new THREE.MeshStandardMaterial({color})
-  );
-  lid.position.set(0,.075,.4);
-  lid.castShadow=true;
-  lidPivot.add(lid);
+ // Véletlenszerű irány
+ group.position.set(pos.x,0,pos.z);
+ group.rotation.y=Math.random()*Math.PI*2;
 
-  const lidRibbon=new THREE.Mesh(
-    new THREE.BoxGeometry(.14,.16,.87),ribbonMat
-  );
-  lidRibbon.position.set(0,.075,.4);
-  lidPivot.add(lidRibbon);
+ group.userData={
+  data,
+  lidPivot,
+  insideImage,
+  opened:false,
+  animating:false
+ };
 
-  const angle=i*Math.PI*2/giftData.length;
-  const distance=2.7;
-  group.position.set(
-    Math.cos(angle)*distance,
-    0,
-    Math.sin(angle)*distance
-  );
+ box.userData.gift=group;
+ lid.userData.gift=group;
 
-  group.userData={
-    data, lidPivot, opened:false, animating:false
-  };
-
-  box.userData.gift=group;
-  lid.userData.gift=group;
-  gifts.push(group);
-  scene.add(group);
+ gifts.push(group);
+ scene.add(group);
 });
 
-// Hóesés
+// ======================================
+// HÓESÉS
+// ======================================
+
 const snowGeometry=new THREE.BufferGeometry();
 const snowPositions=[];
+
 for(let i=0;i<450;i++){
-  snowPositions.push(
-    (Math.random()-.5)*16,
-    Math.random()*10,
-    (Math.random()-.5)*16
-  );
+ snowPositions.push(
+  (Math.random()-.5)*18,
+  Math.random()*10,
+  (Math.random()-.5)*18
+ );
 }
+
 snowGeometry.setAttribute(
-  'position',new THREE.Float32BufferAttribute(snowPositions,3)
+ 'position',
+ new THREE.Float32BufferAttribute(snowPositions,3)
 );
+
 const snow=new THREE.Points(
-  snowGeometry,
-  new THREE.PointsMaterial({color:0xffffff,size:.045})
+ snowGeometry,
+ new THREE.PointsMaterial({color:0xffffff,size:.045})
 );
 scene.add(snow);
 
-// Ajándékok kiválasztása
+// ======================================
+// KATTINTÁS AZ AJÁNDÉKRA
+// ======================================
+
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
-let downX=0,downY=0;
+let downX=0;
+let downY=0;
 
 renderer.domElement.addEventListener('pointerdown',e=>{
-  downX=e.clientX;
-  downY=e.clientY;
+ downX=e.clientX;
+ downY=e.clientY;
 });
 
 renderer.domElement.addEventListener('pointerup',e=>{
-  if(Math.hypot(e.clientX-downX,e.clientY-downY)>8) return;
 
-  pointer.x=(e.clientX/window.innerWidth)*2-1;
-  pointer.y=-(e.clientY/window.innerHeight)*2+1;
-  raycaster.setFromCamera(pointer,camera);
+ if(Math.hypot(e.clientX-downX,e.clientY-downY)>8)return;
 
-  const hits=raycaster.intersectObjects(scene.children,true);
-  for(const hit of hits){
-    const group=hit.object.userData.gift;
-    if(group){openGift(group);break;}
+ pointer.x=e.clientX/innerWidth*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+
+ raycaster.setFromCamera(pointer,camera);
+
+ for(const hit of raycaster.intersectObjects(scene.children,true)){
+
+  let object=hit.object;
+
+  while(object){
+
+   if(object.userData.gift){
+    openGift(object.userData.gift);
+    return;
+   }
+
+   object=object.parent;
   }
+ }
 });
 
-let activeGift=null;
+// ======================================
+// AJÁNDÉK KINYITÁSA
+// ======================================
 
 function openGift(group){
-  const info=group.userData;
-  if(info.opened || info.animating) return;
 
-  info.animating=true;
-  activeGift=group;
+ const info=group.userData;
 
-  const start=performance.now();
-  const duration=650;
+ if(info.opened||info.animating)return;
 
-  function animateLid(now){
-    const progress=Math.min((now-start)/duration,1);
-    info.lidPivot.rotation.x=-1.7*progress;
+ info.animating=true;
+ const start=performance.now();
 
-    if(progress<1){
-      requestAnimationFrame(animateLid);
-    }else{
-      info.opened=true;
-      info.animating=false;
-      document.getElementById('productName').textContent=info.data.name;
-      document.getElementById('productImage').textContent=info.data.emoji;
-      document.getElementById('productDescription').textContent=info.data.description;
-      document.getElementById('modal').style.display='flex';
-    }
+ function lidAnim(now){
+
+  const p=Math.min((now-start)/850,1);
+  const eased=1-Math.pow(1-p,3);
+
+  // A forgáspont helyben marad
+  info.lidPivot.position.set(0,.7,-.4);
+
+  // A fedél kifelé, felfelé fordul
+  info.lidPivot.rotation.x=-1.25*eased;
+
+  if(p<1){
+   requestAnimationFrame(lidAnim);
+  }else{
+   info.lidPivot.rotation.x=-1.25;
+   info.insideImage.visible=true;
+   info.opened=true;
+   info.animating=false;
+   showGift(info.data);
   }
-  requestAnimationFrame(animateLid);
+ }
+
+ requestAnimationFrame(lidAnim);
 }
 
-window.closeGift=function(){
-  document.getElementById('modal').style.display='none';
-  if(activeGift){
-    const info=activeGift.userData;
-    info.lidPivot.rotation.x=0;
-    info.opened=false;
-    activeGift=null;
-  }
+// ======================================
+// TERMÉK ABLAK
+// ======================================
+
+function showGift(data){
+
+ document.getElementById('productName').textContent=data.name;
+ document.getElementById('productDescription').textContent=data.description||'';
+
+ const img=document.getElementById('productImage');
+ img.src=data.image||'';
+ img.style.display=data.image?'block':'none';
+ img.onerror=()=>{img.style.display='none'};
+
+ const link=document.getElementById('productLink');
+ link.href=data.link||'#';
+ link.style.display=data.link?'inline-block':'none';
+
+ document.getElementById('giftModal').style.display='flex';
+}
+
+window.closeGift=()=>{
+ document.getElementById('giftModal').style.display='none';
 };
 
-// Animáció
-function animate(){
-  requestAnimationFrame(animate);
-  controls.update();
+// ======================================
+// AJÁNDÉKKATALÓGUS
+// ======================================
 
-  const positions=snow.geometry.attributes.position;
-  for(let i=0;i<positions.count;i++){
-    let y=positions.getY(i)-.012;
-    if(y<0)y=10;
-    positions.setY(i,y);
+let catalogPage=0;
+const perPage=4;
+
+window.openCatalog=()=>{
+ catalogPage=0;
+ renderCatalog();
+ document.getElementById('catalogModal').style.display='flex';
+};
+
+window.closeCatalog=()=>{
+ document.getElementById('catalogModal').style.display='none';
+};
+
+window.changePage=delta=>{
+ catalogPage+=delta;
+ renderCatalog();
+};
+
+function renderCatalog(){
+
+ const start=catalogPage*perPage;
+ const items=giftData.slice(start,start+perPage);
+ const container=document.getElementById('catalogItems');
+
+ container.innerHTML='';
+
+ items.forEach(data=>{
+
+  const card=document.createElement('article');
+  card.className='catalog-item';
+
+  if(data.image){
+   const img=document.createElement('img');
+   img.src=data.image;
+   img.alt=data.name;
+   img.onerror=()=>{img.style.display='none'};
+   card.appendChild(img);
   }
-  positions.needsUpdate=true;
 
-  const time=Date.now()*.002;
-  star.rotation.y+=.008;
-  star.rotation.z=Math.sin(time)*.08;
+  const info=document.createElement('div');
 
-  lights.forEach((b,i)=>{
-    b.material.color.setHex(
-      Math.sin(time+i*.4)>0?0xffd77b:0xfff0cc
-    );
-  });
+  const title=document.createElement('h3');
+  title.textContent=data.name;
 
-  renderer.render(scene,camera);
+  const desc=document.createElement('p');
+  desc.textContent=data.description||'';
+
+  info.append(title,desc);
+
+  if(data.link){
+   const a=document.createElement('a');
+   a.className='action';
+   a.href=data.link;
+   a.target='_blank';
+   a.rel='noopener';
+   a.textContent='Termék megnyitása ↗';
+   info.appendChild(a);
+  }
+
+  card.appendChild(info);
+  container.appendChild(card);
+ });
+
+ document.getElementById('pageLabel').textContent=
+  `${catalogPage+1} / ${Math.ceil(giftData.length/perPage)}`;
+
+ document.getElementById('prevPage').disabled=catalogPage===0;
+ document.getElementById('nextPage').disabled=start+perPage>=giftData.length;
 }
+
+// ======================================
+// ANIMÁCIÓ
+// ======================================
+
+function animate(){
+
+ requestAnimationFrame(animate);
+ controls.update();
+
+ const pos=snow.geometry.attributes.position;
+
+ for(let i=0;i<pos.count;i++){
+  let y=pos.getY(i)-.012;
+  if(y<0)y=10;
+  pos.setY(i,y);
+ }
+
+ pos.needsUpdate=true;
+
+ const time=Date.now()*.002;
+
+ star.rotation.y+=.008;
+ star.rotation.z=Math.sin(time)*.08;
+
+ lights.forEach((b,i)=>{
+  b.material.color.setHex(
+   Math.sin(time+i*.4)>0?0xffd77b:0xfff0cc
+  );
+ });
+
+ renderer.render(scene,camera);
+}
+
 animate();
 
+// ======================================
+// ABLAKMÉRET
+// ======================================
+
 window.addEventListener('resize',()=>{
-  camera.aspect=window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
+
 </script>
 </body>
 </html>
