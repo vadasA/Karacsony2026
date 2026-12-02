@@ -1,12 +1,395 @@
+
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Karácsonyi kívánságlistám</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karácsonyi kívánságlistám 🎄</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Georgia, serif;
+  background: #101b19;
+  color: #fff4dc;
+}
+#scene { width: 100vw; height: 100vh; display:block; }
+header {
+  position: absolute;
+  top: 20px;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+h1 { font-size: clamp(25px, 5vw, 43px); margin: 0; }
+header p { color: #d8c8a4; font-family: Arial; }
+#hint {
+  position:absolute; bottom:25px; width:100%;
+  text-align:center; color:#e7d8b8;
+  font: 13px Arial; pointer-events:none;
+}
+#modal {
+  display:none; position:absolute; inset:0;
+  background:#0009; z-index:5;
+  align-items:center; justify-content:center;
+  padding:20px;
+}
+#content {
+  background:#f7efdf; color:#26352d;
+  border-radius:18px; padding:30px;
+  max-width:360px; width:100%; text-align:center;
+  box-shadow:0 15px 70px #0008;
+}
+#productImage { font-size:75px; margin:15px; }
+#content h2 { margin:8px; }
+#content p { line-height:1.5; }
+button {
+  background:#315b43; color:white; border:0;
+  padding:12px 25px; border-radius:25px;
+  font-size:15px; cursor:pointer;
+}
+</style>
 </head>
 <body>
-    <h1>Karácsonyi kívánságlistám 🎄</h1>
-    <p>Hamarosan érkezik a listám!</p>
+
+<header>
+  <h1>🎄 Karácsonyi kívánságlistám</h1>
+  <p>Válassz egy ajándékot és bontsd ki! ✨</p>
+</header>
+
+<div id="scene"></div>
+<div id="hint">Húzd a fát az egérrel vagy az ujjaddal • Kattints az ajándékokra 🎁</div>
+
+<div id="modal">
+  <div id="content">
+    <div id="productImage">🎁</div>
+    <h2 id="productName">Meglepetés!</h2>
+    <p id="productDescription"></p>
+    <button onclick="closeGift()">Vissza a karácsonyfához</button>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101b19);
+scene.fog = new THREE.Fog(0x101b19, 12, 27);
+
+const camera = new THREE.PerspectiveCamera(
+  45, window.innerWidth/window.innerHeight, 0.1, 100
+);
+camera.position.set(8, 6, 9);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('scene').appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0,2,0);
+controls.minDistance = 6;
+controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI/2.05;
+
+scene.add(new THREE.AmbientLight(0xffffff,1.5));
+
+const light = new THREE.DirectionalLight(0xffe6bc,3);
+light.position.set(5,9,6);
+light.castShadow = true;
+scene.add(light);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(9,80),
+  new THREE.MeshStandardMaterial({color:0x263c32,roughness:0.9})
+);
+floor.rotation.x = -Math.PI/2;
+floor.position.y = -0.05;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Karácsonyfa törzse
+const trunk = new THREE.Mesh(
+  new THREE.CylinderGeometry(.22,.32,1,16),
+  new THREE.MeshStandardMaterial({color:0x704126})
+);
+trunk.position.y=.5;
+trunk.castShadow=true;
+scene.add(trunk);
+
+// A fa ágai
+const green = new THREE.MeshStandardMaterial({
+  color:0x17603c, roughness:0.85
+});
+
+for(let i=0;i<5;i++){
+  const radius = 1.65-i*.25;
+  const height = 1.45;
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(radius,height,32),
+    green
+  );
+  cone.position.y=1.15+i*.65;
+  cone.castShadow=true;
+  scene.add(cone);
+}
+
+// Csillag
+const star = new THREE.Mesh(
+  new THREE.OctahedronGeometry(.27),
+  new THREE.MeshStandardMaterial({
+    color:0xffd66b, emissive:0x9b6500,
+    emissiveIntensity:.7, metalness:.5
+  })
+);
+star.position.y=5.1;
+scene.add(star);
+
+// Karácsonyfadíszek
+const colors=[0xd72e43,0xf2c75c,0x71b9c9,0xe9e1d0];
+
+for(let i=0;i<55;i++){
+  const y=1.3+Math.random()*3.5;
+  const radius=1.65-(y-1.15)*.29;
+  const angle=Math.random()*Math.PI*2;
+  const ball=new THREE.Mesh(
+    new THREE.SphereGeometry(.085,12,12),
+    new THREE.MeshStandardMaterial({
+      color:colors[i%colors.length],
+      metalness:.45,roughness:.25
+    })
+  );
+  ball.position.set(
+    Math.cos(angle)*radius,
+    y,
+    Math.sin(angle)*radius
+  );
+  scene.add(ball);
+}
+
+// Fényfüzér
+const lights=[];
+for(let i=0;i<75;i++){
+  const y=1.2+i*.052;
+  const radius=1.65-(y-1.15)*.29;
+  const angle=i*.65;
+  const bulb=new THREE.Mesh(
+    new THREE.SphereGeometry(.045,8,8),
+    new THREE.MeshBasicMaterial({
+      color:i%2?0xffd77b:0xfff0cc
+    })
+  );
+  bulb.position.set(
+    Math.cos(angle)*radius,
+    y,
+    Math.sin(angle)*radius
+  );
+  scene.add(bulb);
+  lights.push(bulb);
+}
+
+// Ajándékok
+const gifts=[];
+const giftData=[
+  {name:'Első kívánságom',emoji:'🎧',description:'Ide kerül majd az első kívánt terméked.'},
+  {name:'Második kívánságom',emoji:'⌚',description:'Ide kerül majd a második kívánt terméked.'},
+  {name:'Harmadik kívánságom',emoji:'📸',description:'Ide kerül majd a harmadik kívánt terméked.'},
+  {name:'Negyedik kívánságom',emoji:'👟',description:'Ide kerül majd a negyedik kívánt terméked.'},
+  {name:'Ötödik kívánságom',emoji:'🎮',description:'Ide kerül majd az ötödik kívánt terméked.'},
+  {name:'Hatodik kívánságom',emoji:'🎁',description:'Ide kerül majd a hatodik kívánt terméked.'}
+];
+
+const giftColors=[0xb52f3d,0xc39a40,0x315e8b,0x3c805a,0x854d91,0xc16b35];
+
+giftData.forEach((data,i)=>{
+  const group=new THREE.Group();
+  const color=giftColors[i];
+
+  const box=new THREE.Mesh(
+    new THREE.BoxGeometry(.8,.7,.8),
+    new THREE.MeshStandardMaterial({color,roughness:.4})
+  );
+  box.position.y=.35;
+  box.castShadow=true;
+  group.add(box);
+
+  // Szalag
+  const ribbonMat=new THREE.MeshStandardMaterial({color:0xf3d68c});
+  const ribbon1=new THREE.Mesh(new THREE.BoxGeometry(.13,.72,.82),ribbonMat);
+  ribbon1.position.y=.35;
+  group.add(ribbon1);
+
+  const ribbon2=new THREE.Mesh(new THREE.BoxGeometry(.82,.72,.13),ribbonMat);
+  ribbon2.position.y=.35;
+  group.add(ribbon2);
+
+  // Fedél
+  const lidPivot=new THREE.Group();
+  lidPivot.position.set(0,.7,-.4);
+  group.add(lidPivot);
+
+  const lid=new THREE.Mesh(
+    new THREE.BoxGeometry(.86,.15,.86),
+    new THREE.MeshStandardMaterial({color})
+  );
+  lid.position.set(0,.075,.4);
+  lid.castShadow=true;
+  lidPivot.add(lid);
+
+  const lidRibbon=new THREE.Mesh(
+    new THREE.BoxGeometry(.14,.16,.87),ribbonMat
+  );
+  lidRibbon.position.set(0,.075,.4);
+  lidPivot.add(lidRibbon);
+
+  const angle=i*Math.PI*2/giftData.length;
+  const distance=2.7;
+  group.position.set(
+    Math.cos(angle)*distance,
+    0,
+    Math.sin(angle)*distance
+  );
+
+  group.userData={
+    data, lidPivot, opened:false, animating:false
+  };
+
+  box.userData.gift=group;
+  lid.userData.gift=group;
+  gifts.push(group);
+  scene.add(group);
+});
+
+// Hóesés
+const snowGeometry=new THREE.BufferGeometry();
+const snowPositions=[];
+for(let i=0;i<450;i++){
+  snowPositions.push(
+    (Math.random()-.5)*16,
+    Math.random()*10,
+    (Math.random()-.5)*16
+  );
+}
+snowGeometry.setAttribute(
+  'position',new THREE.Float32BufferAttribute(snowPositions,3)
+);
+const snow=new THREE.Points(
+  snowGeometry,
+  new THREE.PointsMaterial({color:0xffffff,size:.045})
+);
+scene.add(snow);
+
+// Ajándékok kiválasztása
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+let downX=0,downY=0;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+  downX=e.clientX;
+  downY=e.clientY;
+});
+
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(Math.hypot(e.clientX-downX,e.clientY-downY)>8) return;
+
+  pointer.x=(e.clientX/window.innerWidth)*2-1;
+  pointer.y=-(e.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+
+  const hits=raycaster.intersectObjects(scene.children,true);
+  for(const hit of hits){
+    const group=hit.object.userData.gift;
+    if(group){openGift(group);break;}
+  }
+});
+
+let activeGift=null;
+
+function openGift(group){
+  const info=group.userData;
+  if(info.opened || info.animating) return;
+
+  info.animating=true;
+  activeGift=group;
+
+  const start=performance.now();
+  const duration=650;
+
+  function animateLid(now){
+    const progress=Math.min((now-start)/duration,1);
+    info.lidPivot.rotation.x=-1.7*progress;
+
+    if(progress<1){
+      requestAnimationFrame(animateLid);
+    }else{
+      info.opened=true;
+      info.animating=false;
+      document.getElementById('productName').textContent=info.data.name;
+      document.getElementById('productImage').textContent=info.data.emoji;
+      document.getElementById('productDescription').textContent=info.data.description;
+      document.getElementById('modal').style.display='flex';
+    }
+  }
+  requestAnimationFrame(animateLid);
+}
+
+window.closeGift=function(){
+  document.getElementById('modal').style.display='none';
+  if(activeGift){
+    const info=activeGift.userData;
+    info.lidPivot.rotation.x=0;
+    info.opened=false;
+    activeGift=null;
+  }
+};
+
+// Animáció
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+
+  const positions=snow.geometry.attributes.position;
+  for(let i=0;i<positions.count;i++){
+    let y=positions.getY(i)-.012;
+    if(y<0)y=10;
+    positions.setY(i,y);
+  }
+  positions.needsUpdate=true;
+
+  const time=Date.now()*.002;
+  star.rotation.y+=.008;
+  star.rotation.z=Math.sin(time)*.08;
+
+  lights.forEach((b,i)=>{
+    b.material.color.setHex(
+      Math.sin(time+i*.4)>0?0xffd77b:0xfff0cc
+    );
+  });
+
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
 </body>
 </html>
